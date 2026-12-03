@@ -1,7 +1,8 @@
 import pygame
+import sys
 
 from constants import *
-from logger import log_state
+from logger import log_state, log_event
 
 from player import Player
 from asteroids import Asteroid
@@ -32,14 +33,22 @@ def main():
 
     while True:
         log_state()
+
+        # Event Queue
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
         screen.fill("black")
 
+        # Loops
         updatable.update(dt)
         for instance in drawable:
             instance.draw(screen)
+        for instance in asteroids:
+            if instance.collides_with(plr):
+                log_event("player_hit")
+                print("Game Over!")
+                sys.exit()
         
         dt = clock.tick(60) /  1000
         pygame.display.flip()
