@@ -14,6 +14,8 @@ def main():
     clock = pygame.time.Clock()
     dt: float = 0.0
 
+    plr = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+
     while True:
         log_state()
         for event in pygame.event.get():
@@ -21,10 +23,10 @@ def main():
                 return
         screen.fill("black")
 
-        plr = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+        plr.update(dt)
         plr.draw(screen)
-
-        print(dt)
+        print(plr.rotation)
+        
         dt = clock.tick(60) /  1000
         pygame.display.flip()
 
