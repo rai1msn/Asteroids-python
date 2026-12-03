@@ -4,6 +4,8 @@ from constants import *
 from logger import log_state
 
 from player import Player
+from asteroids import Asteroid
+from asteroidfield import AsteroidField
 
 def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
@@ -14,7 +16,19 @@ def main():
     clock = pygame.time.Clock()
     dt: float = 0.0
 
+    # Making Groups
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+
+    # Setting class containers
+    Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable)
+
+    # Creating Instances
     plr = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+    asteroid_field = AsteroidField()
 
     while True:
         log_state()
@@ -23,9 +37,9 @@ def main():
                 return
         screen.fill("black")
 
-        plr.update(dt)
-        plr.draw(screen)
-        print(plr.rotation)
+        updatable.update(dt)
+        for instance in drawable:
+            instance.draw(screen)
         
         dt = clock.tick(60) /  1000
         pygame.display.flip()
