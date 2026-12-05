@@ -47,14 +47,14 @@ def main():
         updatable.update(dt)
         for instance in drawable:
             instance.draw(screen)
-        for instance in asteroids:
+        for asteroid in asteroids:
             for shot in shots:
-                if shot.collides_with(instance):
+                if shot.collides_with(asteroid):
                     log_event("asteroid_shot")
-                    instance.kill()
                     shot.kill()
+                    asteroid.split()
 
-            if instance.collides_with(plr):
+            if asteroid.collides_with(plr):
                 log_event("player_hit")
                 print("Game Over!")
                 sys.exit()
