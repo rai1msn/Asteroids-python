@@ -1,8 +1,8 @@
 import pygame
 import sys
+from logger import log_state, log_event
 
 from constants import *
-from logger import log_state, log_event
 
 from player import Player
 from asteroids import Asteroid
@@ -13,10 +13,14 @@ def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH} \nScreen height: {SCREEN_HEIGHT}")
 
+    # Internal Values
     pygame.init()
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
     dt: float = 0.0
+
+    # Global Values
+    score: int = 0
 
     # Making Groups
     updatable = pygame.sprite.Group()
@@ -41,22 +45,27 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
+            
+            
         screen.fill("black")
 
         # Loops
         updatable.update(dt)
         for instance in drawable:
             instance.draw(screen)
+
         for asteroid in asteroids:
             for shot in shots:
                 if shot.collides_with(asteroid):
                     log_event("asteroid_shot")
-                    shot.kill()
-                    asteroid.split()
+                    score += asteroid.get_score_to_award()
+                    print(score)
 
+                    shot.kill()
+                    asteroid.handle_bullet_hit()        
             if asteroid.collides_with(plr):
                 log_event("player_hit")
-                print("Game Over!")
+                print(f"Game Over! You ended with a score of {score}!")
                 sys.exit()
             
         
