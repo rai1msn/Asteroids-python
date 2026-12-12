@@ -39,7 +39,7 @@ def main():
     plr = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     asteroid_field = AsteroidField()
     font = pygame.font.Font(None, size=36)
-
+    
     while True:
         log_state()
 
@@ -54,8 +54,6 @@ def main():
         screen.blit(score_surface, (0, 0))
         screen.blit(awarded_score_surface, (20, 30))
         
-        
-
         # Loops
         updatable.update(dt)
         for instance in drawable:
@@ -68,9 +66,10 @@ def main():
                     score_to_award = asteroid.get_score_to_award()
                     score += score_to_award
                     
-
                     shot.kill()
-                    asteroid.handle_bullet_hit()        
+                    asteroid.handle_bullet_hit()
+                    break
+
             if asteroid.collides_with(plr):
                 log_event("player_hit")
                 print(f"Game Over! You ended with a score of {score}!")
