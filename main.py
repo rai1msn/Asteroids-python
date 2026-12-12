@@ -21,6 +21,7 @@ def main():
 
     # Global Values
     score: int = 0
+    score_to_award: int = 0
 
     # Making Groups
     updatable = pygame.sprite.Group()
@@ -37,6 +38,7 @@ def main():
     # Creating Instances
     plr = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     asteroid_field = AsteroidField()
+    font = pygame.font.Font(None, size=36)
 
     while True:
         log_state()
@@ -44,10 +46,15 @@ def main():
         # Event Queue
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                return
-            
+                return         
             
         screen.fill("black")
+        score_surface = font.render(f"SCORE: {score}", True, "White")
+        awarded_score_surface = font.render(f"+{score_to_award}!", True, "White")
+        screen.blit(score_surface, (0, 0))
+        screen.blit(awarded_score_surface, (20, 30))
+        
+        
 
         # Loops
         updatable.update(dt)
@@ -58,8 +65,9 @@ def main():
             for shot in shots:
                 if shot.collides_with(asteroid):
                     log_event("asteroid_shot")
-                    score += asteroid.get_score_to_award()
-                    print(score)
+                    score_to_award = asteroid.get_score_to_award()
+                    score += score_to_award
+                    
 
                     shot.kill()
                     asteroid.handle_bullet_hit()        

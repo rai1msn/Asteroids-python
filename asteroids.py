@@ -12,7 +12,7 @@ class Asteroid(CircleShape):
         self.kind = kind
 
         # for calculating radius
-        difference: int = ASTEROID_MAX_RADIUS - ASTEROID_MIN_RADIUS
+        difference: float = ASTEROID_MAX_RADIUS - ASTEROID_MIN_RADIUS
         division: float = difference / ASTEROID_KINDS
         radius: float = ASTEROID_MIN_RADIUS + (division * self.kind)
 
@@ -25,18 +25,17 @@ class Asteroid(CircleShape):
         displacement: pygame.Vector2 = self.velocity * dt
         self.position += displacement
 
-    def split(self) -> None:
+    def split(self, num: int) -> None:
         log_event("asteroid_split")
+        speed_multiplier = SPLIT_SPEED_MULTIPLIER / self.kind
 
-        random_angle = random.uniform(20, 50)
-        vector_one = self.velocity.rotate(random_angle) * 1.2
-        vector_two = self.velocity.rotate(-random_angle) * 1.2
-        kind: int = self.kind - 1
+        for i in range(num):
+            random_angle = random.uniform(-360, 360)
+            new_vector = self.velocity.rotate(random_angle) * speed_multiplier
+            new_kind = self.kind - 1
+            new_astr = Asteroid(self.position.x, self.position.y, new_kind)
+            new_astr.velocity = new_vector
 
-        astr_one = Asteroid(self.position.x, self.position.y, kind)
-        astr_two = Asteroid(self.position.x, self.position.y, kind)
-        astr_one.velocity = vector_one
-        astr_two.velocity = vector_two
 
     def handle_bullet_hit(self):
         self.kill()
@@ -44,7 +43,7 @@ class Asteroid(CircleShape):
         if self.kind == 1:
             return
         else:
-            self.split()
+            self.split(self.kind - 1 if self.kind > 2 else self.kind)
             return
 
     def get_score_to_award(self) -> int:
